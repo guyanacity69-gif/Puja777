@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puja777 Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:#111827;font:16px Arial,sans-serif}
+main{max-width:900px;margin:32px auto;padding:16px}.panel{background:#fff;border-radius:16px;padding:22px;box-shadow:0 6px 24px #0000000d}
+h1{margin:0 0 6px}p{color:#6b7280}.field{width:100%;padding:13px;margin:8px 0;border:1px solid #d1d5db;border-radius:9px;font-size:16px}
+button{padding:12px 18px;border:0;border-radius:9px;background:#111827;color:white;font-weight:700;cursor:pointer}
+button.secondary{background:#e5e7eb;color:#111827}.hidden{display:none}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:12px;border-bottom:1px solid #e5e7eb}th{background:#f9fafb}
+#status{margin-top:12px;color:#b45309}.muted{font-size:13px;color:#6b7280}
+@media(max-width:600px){main{margin:10px auto}.panel{padding:16px}table{font-size:14px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<main>
+<section class="panel" id="login">
+<h1>Puja777 Admin</h1><p>Admin sign-in</p>
+<input class="field" id="email" type="email" placeholder="Admin email" autocomplete="username">
+<input class="field" id="password" type="password" placeholder="Admin password" autocomplete="current-password">
+<button id="loginBtn">Login</button><div id="loginStatus"></div>
+</section>
+<section class="panel hidden" id="dashboard">
+<div class="top"><div><h1>Puja777 Admin</h1><p>Submitted user details</p></div><button class="secondary" id="logoutBtn">Logout</button></div>
+<p id="status">Loading submissions…</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>User Code</th><th>Submitted</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted">This dashboard never displays or stores account passwords, banking PINs, or WhatsApp PINs.</p>
+</section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Add your Firebase project's web-app configuration here before using the admin panel.
+const firebaseConfig = {
+  apiKey: "ADD_FIREBASE_API_KEY",
+  authDomain: "ADD_FIREBASE_AUTH_DOMAIN",
+  projectId: "ADD_FIREBASE_PROJECT_ID",
+  appId: "ADD_FIREBASE_APP_ID"
+};
+
+const loginBox=document.getElementById("login"), dashboard=document.getElementById("dashboard");
+const loginStatus=document.getElementById("loginStatus"), status=document.getElementById("status");
+const rows=document.getElementById("rows");
+let stopListening=null, auth=null, db=null;
+const configured=Object.values(firebaseConfig).every(v=>v && !v.startsWith("ADD_"));
+if(configured){
+  const app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
+  onAuthStateChanged(auth,user=>{
+    loginBox.classList.toggle("hidden",!!user); dashboard.classList.toggle("hidden",!user);
+    if(user) watchSubmissions(); else if(stopListening){stopListening();stopListening=null;}
+  });
+}else{
+  loginStatus.textContent="Setup required: add Firebase web-app config in admin.html first.";
+}
+document.getElementById("loginBtn").addEventListener("click",async()=>{
+  if(!configured)return;
+  loginStatus.textContent="Signing in…";
+  try{await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value);}
+  catch(e){loginStatus.textContent="Login failed. Check your admin email and password.";}
+});
+document.getElementById("logoutBtn").addEventListener("click",()=>signOut(auth));
+function watchSubmissions(){
+  if(stopListening)stopListening();
+  const q=query(collection(db,"submissions"),orderBy("createdAt","desc"));
+  stopListening=onSnapshot(q,snapshot=>{
+    rows.replaceChildren();
+    if(snapshot.empty){status.textContent="No submissions yet.";return;}
+    status.textContent=snapshot.size+" submission(s)";
+    snapshot.forEach(doc=>{
+      const d=doc.data(), tr=document.createElement("tr");
+      [d.name||"",d.userCode||"",d.createdAt?.toDate?.().toLocaleString?.()||"—"].forEach(value=>{
+        const td=document.createElement("td");td.textContent=String(value);tr.appendChild(td);
+      });
+      rows.appendChild(tr);
+    });
+  },()=>{status.textContent="Could not load data. Check Firestore rules and collection setup.";});
+}
+</script>
+</body>
+</html>
