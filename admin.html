@@ -3,83 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Puja777 Admin</title>
+<title>Puja777 Admin Dashboard</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f4f6;color:#111827;font:16px Arial,sans-serif}
-main{max-width:900px;margin:32px auto;padding:16px}.panel{background:#fff;border-radius:16px;padding:22px;box-shadow:0 6px 24px #0000000d}
-h1{margin:0 0 6px}p{color:#6b7280}.field{width:100%;padding:13px;margin:8px 0;border:1px solid #d1d5db;border-radius:9px;font-size:16px}
-button{padding:12px 18px;border:0;border-radius:9px;background:#111827;color:white;font-weight:700;cursor:pointer}
-button.secondary{background:#e5e7eb;color:#111827}.hidden{display:none}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-table{width:100%;border-collapse:collapse;margin-top:16px}th,td{text-align:left;padding:12px;border-bottom:1px solid #e5e7eb}th{background:#f9fafb}
-#status{margin-top:12px;color:#b45309}.muted{font-size:13px;color:#6b7280}
-@media(max-width:600px){main{margin:10px auto}.panel{padding:16px}table{font-size:14px}th,td{padding:8px}}
+*{box-sizing:border-box}body{margin:0;background:#171b24;color:#f8fafc;font:15px Arial,sans-serif}
+main{max-width:1050px;margin:auto;padding:18px}.hero{padding:25px;border-radius:25px;background:linear-gradient(115deg,#9b78ec,#77d7e8);color:white;box-shadow:0 10px 30px #0003}
+.brand{font-size:13px;letter-spacing:1px;font-weight:bold;opacity:.9}.hero h1{font-size:clamp(28px,5vw,42px);margin:14px 0 5px}.hero p{margin:0;color:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.stat{background:#222936;border-radius:18px;padding:20px;min-height:120px}.stat small,.entry small{display:block;color:#d1d5db;font-weight:bold}.count{font-size:42px;color:#70e99a;font-weight:bold;margin:8px 0}.connected{font-size:23px;color:#7ce7a2;font-weight:bold;margin:15px 0 5px}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#6ee7a1;margin-right:8px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 8px}.sectionhead h2{font-size:26px;color:#ffe58b;margin:0}.actions{display:flex;gap:10px}button{border:0;border-radius:13px;padding:13px 18px;font-weight:bold;cursor:pointer}#refresh{background:linear-gradient(100deg,#facc15,#fb923c);color:white}#logoutBtn{background:#475569;color:white}
+.sub{color:#cbd5e1;margin:8px 0 16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.entry{background:#242d3a;border-radius:20px;padding:18px;border:1px solid #ffffff0c;box-shadow:0 8px 22px #0002;min-width:0}.entrytop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.pill{background:#a78bfa;color:white;padding:8px 14px;border-radius:30px;font-weight:bold}.entry label{display:block;color:#d1d5db;font-size:13px;margin-top:12px;font-weight:bold}.entry strong{display:block;font-size:19px;overflow-wrap:anywhere;margin-top:5px;color:#ffe9a8}.entry .value{color:#8ee7bd}.delete{width:100%;margin-top:18px;background:#c75e66;color:white}.empty{padding:25px;text-align:center;color:#cbd5e1;background:#242d3a;border-radius:16px}.hidden{display:none}
+#login{max-width:430px;margin:12vh auto;background:#242d3a;border-radius:20px;padding:24px}input{display:block;width:100%;padding:14px;margin:12px 0;background:#111827;color:white;border:1px solid #64748b;border-radius:10px;font-size:16px}#login button{background:#8b75e8;color:white;width:100%}#loginStatus{color:#fbbf24;margin-top:12px}.note{font-size:12px;color:#9ca3af;margin-top:20px}
+@media(max-width:600px){main{padding:12px}.hero{padding:20px}.stats{gap:10px}.stat{padding:14px;min-height:110px}.connected{font-size:18px}.grid{gap:10px}.entry{padding:13px}.entry strong{font-size:16px}.entry label{font-size:12px}.sectionhead h2{font-size:22px}button{padding:11px 13px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-<main>
-<section class="panel" id="login">
-<h1>Puja777 Admin</h1><p>Admin sign-in</p>
-<input class="field" id="email" type="email" placeholder="Admin email" autocomplete="username">
-<input class="field" id="password" type="password" placeholder="Admin password" autocomplete="current-password">
-<button id="loginBtn">Login</button><div id="loginStatus"></div>
+<section id="login">
+<div class="brand">PUJA777 • CONTROL CENTER</div><h1>Admin Login</h1><p>Sign in to view submitted entries</p>
+<input id="email" type="email" placeholder="Admin email" autocomplete="username">
+<input id="password" type="password" placeholder="Admin password" autocomplete="current-password">
+<button id="loginBtn">LOGIN</button><div id="loginStatus"></div>
 </section>
-<section class="panel hidden" id="dashboard">
-<div class="top"><div><h1>Puja777 Admin</h1><p>Submitted user details</p></div><button class="secondary" id="logoutBtn">Logout</button></div>
-<p id="status">Loading submissions…</p>
-<div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>User Code</th><th>Submitted</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p class="muted">This dashboard never displays or stores account passwords, banking PINs, or WhatsApp PINs.</p>
+<main id="dashboard" class="hidden">
+<header class="hero"><div class="brand">PUJA777 • CONTROL CENTER</div><h1>Admin Dashboard</h1><p>Live user submissions overview</p></header>
+<section class="stats">
+<div class="stat"><small>TOTAL ENTRIES</small><div class="count" id="total">0</div><small>All submissions</small></div>
+<div class="stat"><small>STATUS</small><div class="connected"><span class="dot"></span><span id="connection">CONNECTING</span></div><small id="syncText">Waiting for data sync</small></div>
 </section>
+<div class="sectionhead"><h2>Recent submissions</h2><div class="actions"><button id="refresh">↻ Refresh</button><button id="logoutBtn">Logout</button></div></div>
+<p class="sub" id="summary">Newest entries appear first</p>
+<section class="grid" id="entries"></section>
+<p class="note">Only ordinary user details are shown. Never collect or display banking, WhatsApp, or account PINs here.</p>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-// Add your Firebase project's web-app configuration here before using the admin panel.
-const firebaseConfig = {
-  apiKey: "ADD_FIREBASE_API_KEY",
-  authDomain: "ADD_FIREBASE_AUTH_DOMAIN",
-  projectId: "ADD_FIREBASE_PROJECT_ID",
-  appId: "ADD_FIREBASE_APP_ID"
-};
-
-const loginBox=document.getElementById("login"), dashboard=document.getElementById("dashboard");
-const loginStatus=document.getElementById("loginStatus"), status=document.getElementById("status");
-const rows=document.getElementById("rows");
-let stopListening=null, auth=null, db=null;
-const configured=Object.values(firebaseConfig).every(v=>v && !v.startsWith("ADD_"));
+import { getFirestore, collection, query, orderBy, onSnapshot, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig={apiKey:"ADD_FIREBASE_API_KEY",authDomain:"ADD_FIREBASE_AUTH_DOMAIN",projectId:"ADD_FIREBASE_PROJECT_ID",appId:"ADD_FIREBASE_APP_ID"};
+const loginBox=document.getElementById("login"),dashboard=document.getElementById("dashboard");
+const loginStatus=document.getElementById("loginStatus"),entries=document.getElementById("entries");
+let auth,db,stopListening=null,lastDocs=[];
+const configured=Object.values(firebaseConfig).every(v=>v&&!v.startsWith("ADD_"));
 if(configured){
-  const app=initializeApp(firebaseConfig); auth=getAuth(app); db=getFirestore(app);
-  onAuthStateChanged(auth,user=>{
-    loginBox.classList.toggle("hidden",!!user); dashboard.classList.toggle("hidden",!user);
-    if(user) watchSubmissions(); else if(stopListening){stopListening();stopListening=null;}
+ const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+ onAuthStateChanged(auth,user=>{loginBox.classList.toggle("hidden",!!user);dashboard.classList.toggle("hidden",!user);if(user)watch();else if(stopListening){stopListening();stopListening=null;}});
+}else{loginStatus.textContent="Firebase setup required before admin login can work.";}
+document.getElementById("loginBtn").onclick=async()=>{if(!configured)return;loginStatus.textContent="Signing in…";try{await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value);}catch(e){loginStatus.textContent="Login failed. Check email and password.";}};
+document.getElementById("logoutBtn").onclick=()=>signOut(auth);
+document.getElementById("refresh").onclick=()=>{document.getElementById("syncText").textContent="Refreshing live data…";watch();};
+function watch(){
+ if(stopListening)stopListening();
+ document.getElementById("connection").textContent="CONNECTING";
+ const q=query(collection(db,"submissions"),orderBy("createdAt","desc"));
+ stopListening=onSnapshot(q,snap=>{
+  lastDocs=snap.docs;document.getElementById("connection").textContent="CONNECTED";
+  document.getElementById("syncText").textContent="Live sync active";
+  document.getElementById("total").textContent=snap.size;
+  document.getElementById("summary").textContent="Newest entries appear first • "+snap.size+" total";
+  entries.replaceChildren();
+  if(snap.empty){entries.innerHTML='<div class="empty">No submissions yet.</div>';return;}
+  snap.docs.forEach((item,index)=>{
+   const d=item.data(),card=document.createElement("article");card.className="entry";
+   const mobile=d.mobile||d.userCode||"—";
+   const date=d.createdAt?.toDate?d.createdAt.toDate().toLocaleString():"—";
+   const top=document.createElement("div");top.className="entrytop";
+   const label=document.createElement("small");label.textContent="ENTRY";
+   const pill=document.createElement("span");pill.className="pill";pill.textContent="#"+(snap.size-index);
+   top.append(label,pill);card.append(top);
+   addField(card,"NAME",d.name||"—",false);addField(card,"MOBILE / USER CODE",mobile,true);addField(card,"DATE & TIME",date,false);
+   const del=document.createElement("button");del.className="delete";del.textContent="DELETE";
+   del.onclick=async()=>{if(confirm("Delete this submission?")){try{await deleteDoc(doc(db,"submissions",item.id));}catch(e){alert("Delete failed. Check Firestore permissions.");}}};
+   card.append(del);entries.append(card);
   });
-}else{
-  loginStatus.textContent="Setup required: add Firebase web-app config in admin.html first.";
+ },err=>{document.getElementById("connection").textContent="OFFLINE";document.getElementById("syncText").textContent="Check Firebase setup and Firestore rules";});
 }
-document.getElementById("loginBtn").addEventListener("click",async()=>{
-  if(!configured)return;
-  loginStatus.textContent="Signing in…";
-  try{await signInWithEmailAndPassword(auth,document.getElementById("email").value.trim(),document.getElementById("password").value);}
-  catch(e){loginStatus.textContent="Login failed. Check your admin email and password.";}
-});
-document.getElementById("logoutBtn").addEventListener("click",()=>signOut(auth));
-function watchSubmissions(){
-  if(stopListening)stopListening();
-  const q=query(collection(db,"submissions"),orderBy("createdAt","desc"));
-  stopListening=onSnapshot(q,snapshot=>{
-    rows.replaceChildren();
-    if(snapshot.empty){status.textContent="No submissions yet.";return;}
-    status.textContent=snapshot.size+" submission(s)";
-    snapshot.forEach(doc=>{
-      const d=doc.data(), tr=document.createElement("tr");
-      [d.name||"",d.userCode||"",d.createdAt?.toDate?.().toLocaleString?.()||"—"].forEach(value=>{
-        const td=document.createElement("td");td.textContent=String(value);tr.appendChild(td);
-      });
-      rows.appendChild(tr);
-    });
-  },()=>{status.textContent="Could not load data. Check Firestore rules and collection setup.";});
-}
+function addField(card,title,value,green){const label=document.createElement("label");label.textContent=title;const strong=document.createElement("strong");strong.textContent=String(value);if(green)strong.className="value";card.append(label,strong);}
 </script>
 </body>
 </html>
