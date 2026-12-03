@@ -1,4 +1,4 @@
-name: Build Puja777 APK
+name: Build Puja777 and Admin APKs
 
 on:
   push:
@@ -23,12 +23,19 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Build debug APK
+      - name: Build both debug APKs
         run: gradle assembleDebug
 
-      - name: Upload APK
+      - name: Upload User APK
         uses: actions/upload-artifact@v4
         with:
-          name: Puja777-debug-apk
+          name: Puja777-User-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload Admin APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Puja777-Admin-APK
+          path: admin/build/outputs/apk/debug/admin-debug.apk
           if-no-files-found: error
