@@ -2,10 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
-        android:label="Puja 777"
-        android:allowBackup="false"
-        android:supportsRtl="true">
+        android:allowBackup="true"
+        android:label="Admin App"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.DeviceDefault">
         <activity
             android:name=".MainActivity"
             android:exported="true">
