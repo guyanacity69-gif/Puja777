@@ -5,14 +5,24 @@ import android.os.Bundle;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import org.json.JSONObject;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
+    private static final String SUPABASE_URL = "https://eppnxbafsxswxnorbutq.supabase.co";
+    private static final String SUPABASE_KEY = "sb_publishable_Z1hxi1FebCthVCz_Wuz1fg__r3oknhs";
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
     private int dp(float value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
@@ -34,8 +44,7 @@ public class MainActivity extends Activity {
         page.setPadding(dp(28), dp(24), dp(28), dp(24));
         page.setBackgroundColor(Color.rgb(246, 248, 252));
 
-        TextView title = heading("Puja 777", 30);
-        page.addView(title, new LinearLayout.LayoutParams(-1, dp(70)));
+        page.addView(heading("Puja 777", 30), new LinearLayout.LayoutParams(-1, dp(70)));
 
         EditText name = new EditText(this);
         name.setSingleLine(true);
@@ -44,15 +53,14 @@ public class MainActivity extends Activity {
         name.setTextSize(18);
         page.addView(name, fieldParams());
 
-        EditText pin = new EditText(this);
-        pin.setSingleLine(true);
-        pin.setHint("Enter PIN");
-        pin.setInputType(2);
-        pin.setTextColor(Color.BLACK);
-        pin.setTextSize(18);
-        LinearLayout.LayoutParams pinParams = fieldParams();
-        pinParams.topMargin = dp(14);
-        page.addView(pin, pinParams);
+        EditText mobile = new EditText(this);
+        mobile.setSingleLine(true);
+        mobile.setHint("Enter Mobile / User Code");
+        mobile.setTextColor(Color.BLACK);
+        mobile.setTextSize(18);
+        LinearLayout.LayoutParams mobileParams = fieldParams();
+        mobileParams.topMargin = dp(14);
+        page.addView(mobile, mobileParams);
 
         Button next = new Button(this);
         next.setText("NEXT");
@@ -61,18 +69,64 @@ public class MainActivity extends Activity {
         page.addView(next, buttonParams);
 
         next.setOnClickListener(v -> {
-            if (name.getText().toString().trim().isEmpty() || pin.getText().toString().trim().isEmpty()) {
-                Toast.makeText(this, "Please enter Name and PIN", Toast.LENGTH_SHORT).show();
-            } else {
-                showCongratulations();
+            String enteredName = name.getText().toString().trim();
+            String enteredMobile = mobile.getText().toString().trim();
+            if (enteredName.isEmpty() || enteredMobile.isEmpty()) {
+                Toast.makeText(this, "Please enter Name and Mobile / User Code", Toast.LENGTH_SHORT).show();
+                return;
             }
+            next.setEnabled(false);
+            next.setText("SUBMITTING...");
+            executor.execute(() -> submitDetails(enteredName, enteredMobile, next));
         });
-
         setContentView(page);
     }
 
     private LinearLayout.LayoutParams fieldParams() {
         return new LinearLayout.LayoutParams(-1, dp(58));
+    }
+
+    private void submitDetails(String name, String mobile, Button next) {
+        HttpURLConnection connection = null;
+        int responseCode = -1;
+        try {
+            URL url = new URL(SUPABASE_URL + "/rest/v1/submissions");
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("POST");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(15000);
+            connection.setDoOutput(true);
+            connection.setRequestProperty("apikey", SUPABASE_KEY);
+            connection.setRequestProperty("Authorization", "Bearer " + SUPABASE_KEY);
+            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setRequestProperty("Prefer", "return=minimal");
+            JSONObject body = new JSONObject();
+            body.put("Name", name);
+            body.put("mobile", mobile);
+            byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
+            try (OutputStream output = connection.getOutputStream()) {
+                output.write(bytes);
+            }
+            responseCode = connection.getResponseCode();
+            if (responseCode >= 200 && responseCode < 300) {
+                runOnUiThread(this::showCongratulations);
+            } else {
+                final int code = responseCode;
+                runOnUiThread(() -> {
+                    next.setEnabled(true);
+                    next.setText("NEXT");
+                    Toast.makeText(this, "Submission failed (" + code + "). Check Supabase table and permissions.", Toast.LENGTH_LONG).show();
+                });
+            }
+        } catch (Exception e) {
+            runOnUiThread(() -> {
+                next.setEnabled(true);
+                next.setText("NEXT");
+                Toast.makeText(this, "Connection error. Please try again.", Toast.LENGTH_LONG).show();
+            });
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
     }
 
     private void showCongratulations() {
@@ -81,14 +135,11 @@ public class MainActivity extends Activity {
         page.setGravity(Gravity.CENTER);
         page.setPadding(dp(24), dp(24), dp(24), dp(24));
         page.setBackgroundColor(Color.rgb(246, 248, 252));
-
         TextView message = heading("Congratulations!", 30);
         message.setTextColor(Color.rgb(22, 150, 85));
         page.addView(message, new LinearLayout.LayoutParams(-1, dp(100)));
-
-        TextView subtitle = heading("Your details submitted successfully.", 17);
-        page.addView(subtitle, new LinearLayout.LayoutParams(-1, dp(60)));
-
+        page.addView(heading("Your details submitted successfully.", 17),
+                new LinearLayout.LayoutParams(-1, dp(60)));
         setContentView(page);
     }
 
@@ -96,5 +147,11 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         showForm();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        executor.shutdown();
     }
 }
